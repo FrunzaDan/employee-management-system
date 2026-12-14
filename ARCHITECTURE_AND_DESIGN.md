@@ -119,7 +119,7 @@ Build-wide settings in `Directory.Build.props`: `net10.0`, nullable warnings as 
 
 ### Database project
 
-`EmployeeManagement.sqlproj` (`Microsoft.Build.Sql` 2.3.0, Azure SQL schema provider) holds eight tables and 34 stored procedures. `PostDeployment.sql` includes idempotent seeds for one employer login, three offices, four departments and three cost centers. A nested `global.json` pins the database project to the .NET 8 SDK.
+`EmployeeManagement.sqlproj` (`Microsoft.Build.Sql` 2.4.0, Azure SQL schema provider) holds eight tables and 34 stored procedures. `PostDeployment.sql` includes idempotent seeds for one employer login, three offices, four departments and three cost centers. It builds with the SDK from the repo-root `global.json`, like the API.
 
 ### UI
 
@@ -505,7 +505,7 @@ One pooled connection per procedure call via `SqlConnectionFactory`. No server-s
 | User secrets / environment variables | supported (`UserSecretsId` set; `run.sh` sets `ConnectionStrings__Docker` and `NODE_EXTRA_CA_CERTS`) |
 | `UI/src/environments/environment.ts` | `apiUrl` and validation regexes; one file, no per-environment variants |
 | `run.sh` variables | `SQL_IMAGE`, `SQL_CONTAINER_NAME`, `SQL_SA_PASSWORD`, `SQL_PORT`, `SQL_PLATFORM`, `SQL_DATABASE`, `API_URL` |
-| `global.json` | .NET 10 SDK + Microsoft Testing Platform; DB project pinned to .NET 8 |
+| `global.json` | .NET 10 SDK + Microsoft Testing Platform; the DB project uses it too |
 
 Options are validated at startup. `appsettings.json` contains development values (the container's `sa` password and a placeholder JWT key); production secret handling is not implemented. Swagger and exception detail exist only in Development; HSTS only outside it. No feature flags beyond the UI's API-logging toggle.
 

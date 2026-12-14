@@ -13,7 +13,6 @@ The `EmployeeManagement` SQL Server database, as an SSDT project under `src/DB/E
   - `EmployeeSalary`.
 - `StoredProcedures/` — procs named `<Entity>_<Verb>`, for example `Employee_List`, `EmployeeSalary_Create` and `Office_Delete`.
 - `Scripts/PostDeployment/` — `PostDeployment.sql` `:r`-includes `Seed_Employer`, `Seed_Office`, `Seed_Department` and `Seed_CostCenter`.
-- `global.json` — pins the .NET 8 SDK for this project. Keep it.
 
 ## How it works
 

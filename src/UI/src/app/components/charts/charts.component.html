@@ -113,8 +113,8 @@
                 />
                 @if (busiestHiringYear(); as peak) {
                   <p class="chart-insight">
-                    Busiest year: <strong>{{ peak.label }}</strong
-                    >, with {{ peak.value }} hires.
+                    Busiest year: <strong>{{ peak.label }}</strong>, with
+                    {{ peak.value }} hires.
                   </p>
                 }
               </div>
@@ -187,8 +187,7 @@
                 />
                 @if (largestAgeGroup(); as group) {
                   <p class="chart-insight">
-                    Largest group: <strong>{{ group.label }}</strong
-                    >.
+                    Largest group: <strong>{{ group.label }}</strong>.
                   </p>
                 }
               </div>
@@ -403,8 +402,8 @@
                 />
                 @if (busiestRaiseYear(); as peak) {
                   <p class="chart-insight">
-                    Most raises: <strong>{{ peak.label }}</strong
-                    >, with {{ peak.value }}.
+                    Most raises: <strong>{{ peak.label }}</strong>, with
+                    {{ peak.value }}.
                   </p>
                 }
               </div>
@@ -429,8 +428,8 @@
                 />
                 @if (payGrowthByDepartment()[0]; as fastest) {
                   <p class="chart-insight">
-                    Fastest: <strong>{{ fastest.label }}</strong
-                    >, {{ formatPercent(fastest.value) }} a year.
+                    Fastest: <strong>{{ fastest.label }}</strong>,
+                    {{ formatPercent(fastest.value) }} a year.
                   </p>
                 }
               </div>
