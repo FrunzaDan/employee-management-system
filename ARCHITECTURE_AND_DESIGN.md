@@ -441,7 +441,7 @@ Controllers → one handler per action → one repository interface; the rest of
 
 ### Technology and deployment
 
-SQL Server (the Azure SQL Edge container `sqlserver` locally via `run.sh`, shared by the three sibling apps; optional Windows local fallback). Declarative SSDT schema published with `sqlpackage` (`BlockOnPossibleDataLoss=false`); no migrations. Seeds are idempotent `IF NOT EXISTS` inserts.
+SQL Server (the Azure SQL Database container `azure-sql-dev` (`compose.yaml`) locally via `run.sh`, shared by the three sibling apps; optional Windows local fallback). Declarative SSDT schema published with `sqlpackage` (`BlockOnPossibleDataLoss=false`); no migrations. Seeds are idempotent `IF NOT EXISTS` inserts.
 
 ### Schema
 
@@ -504,7 +504,7 @@ One pooled connection per procedure call via `SqlConnectionFactory`. No server-s
 | `launchSettings.json` | `https://localhost:7146` |
 | User secrets / environment variables | supported (`UserSecretsId` set; `run.sh` sets `ConnectionStrings__Docker` and `NODE_EXTRA_CA_CERTS`) |
 | `UI/src/environments/environment.ts` | `apiUrl` and validation regexes; one file, no per-environment variants |
-| `run.sh` variables | `SQL_IMAGE`, `SQL_CONTAINER_NAME`, `SQL_SA_PASSWORD`, `SQL_PORT`, `SQL_PLATFORM`, `SQL_DATABASE`, `API_URL` |
+| `run.sh` variables | `SQL_IMAGE`, `SQL_CONTAINER_NAME`, `SQL_SA_PASSWORD`, `SQL_PORT`, `SQL_DATABASE`, `API_URL` |
 | `global.json` | .NET 10 SDK + Microsoft Testing Platform; the DB project uses it too |
 
 Options are validated at startup. `appsettings.json` contains development values (the container's `sa` password and a placeholder JWT key); production secret handling is not implemented. Swagger and exception detail exist only in Development; HSTS only outside it. No feature flags beyond the UI's API-logging toggle.

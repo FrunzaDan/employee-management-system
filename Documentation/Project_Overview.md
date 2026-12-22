@@ -183,7 +183,7 @@ The API sends one anonymous row per employee (status, gender, birth date, hire d
 
 | Tool | Why |
 |---|---|
-| **Azure SQL Edge** (Docker) | A SQL Server that runs on Apple Silicon Macs. |
+| **Azure SQL Database container** (Docker) | Microsoft's SQL engine for local development. Runs natively on Apple Silicon Macs, Windows (WSL2) and Linux. In public preview. |
 | **SSDT / `Microsoft.Build.Sql`** | The schema lives in source control as `.sql` files. |
 | **`sqlpackage`** | Publishes the schema, applying only the differences to the live database. |
 | **Docker Desktop** | Runs the database container. |
@@ -216,7 +216,7 @@ The API sends one anonymous row per employee (status, gender, birth date, hire d
 ./run.sh
 ```
 
-It starts Docker and the `sqlserver` container, builds and publishes the database, starts the API on `https://localhost:7146`, makes Node trust the API's certificate, then starts the UI on `http://localhost:4205` and opens the browser. `Ctrl+C` stops the API and UI; the database keeps running.
+It starts Docker and the `azure-sql-dev` container, builds and publishes the database, starts the API on `https://localhost:7146`, makes Node trust the API's certificate, then starts the UI on `http://localhost:4205` and opens the browser. `Ctrl+C` stops the API and UI; the database keeps running.
 
 **Test login:** `TestEmployerID` / `Employer123`
 
@@ -257,7 +257,7 @@ It starts Docker and the `sqlserver` container, builds and publishes the databas
 - **Stored procedures, no ORM.** Same reason as the customer app: to really learn SQL Server, and to keep the important rules inside a database transaction.
 - **The same shape as the customer app.** Same layers, same naming, same error format, same chart components, so I can move between the two without relearning anything.
 - **Schema as code with `sqlpackage`.** No migration scripts. The `.sql` files describe the target, and the tool works out the changes.
-- **One shared SQL Server container.** The customer, employee and Imalo apps each have their own database in the same `sqlserver` container.
+- **One shared SQL Server container.** The customer, employee and Imalo apps each have their own database in the same `azure-sql-dev` container.
 - **"Deactivate before delete".** An active employee can't be deleted in one click. Generated test employees skip this so they're easy to clean up.
 - **The audit log has no foreign key to the employee**, so a deleted employee's history stays.
 
