@@ -18,7 +18,7 @@ The API is a **layered monolith along Clean Architecture lines**: `Domain` (no r
 
 The UI is a **single-page application with server-side rendering**. Services own HTTP access and server state (`httpResource` plus signals); components bind to those signals.
 
-The repository is one of three sibling applications, with `customer-management-system` and `imalo-education-webapp`. Comparing sources: `Program.cs` is identical to the customer app's apart from entity names, `SqlConnectionFactory.cs` and `GlobalExceptionHandler.cs` are identical to both siblings', and most UI infrastructure (interceptors, guards, notification, confirm dialog, chart components) is shared by copy. `ai_docs/index.md` states the alignment is deliberate.
+The repository is one of three sibling applications, with `customer-management-system` and `imalo-education-webapp`. Comparing sources: `Program.cs` is identical to the customer app's apart from entity names, `SqlConnectionFactory.cs` and `GlobalExceptionHandler.cs` are identical to both siblings', and most UI infrastructure (interceptors, guards, notification, confirm dialog, chart components) is shared by copy. `ai_docs/architecture/overview.md` states the alignment is deliberate.
 
 ## High-Level Architecture
 
@@ -559,7 +559,7 @@ The repository interfaces give a clean seam for full-pipeline tests without a da
 | SSDT dacpac deployment | Declarative schema | No migration history; data-loss guard disabled for dev | Partly — `run.sh` comments |
 | JWT in `sessionStorage` + per-navigation verify | Stateless auth, server-authoritative validity | XSS-readable token; a round-trip per navigation; guards run during SSR and prerender without a token | Not stated |
 | Client-side chart aggregation | One generic insights endpoint | Every employee's salary history is sent to the browser | Stated in `ai_docs` |
-| Code copied across sibling repos | Same conventions in three apps | Manual synchronization | Stated in `ai_docs/index.md` |
+| Code copied across sibling repos | Same conventions in three apps | Manual synchronization | Stated in `ai_docs/architecture/overview.md` |
 
 ## Strengths
 

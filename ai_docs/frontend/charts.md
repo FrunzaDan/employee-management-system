@@ -1,0 +1,18 @@
+# Charts page
+
+Read when: changing `/charts`, a chart component, or the insights endpoint's use in the UI.
+Last verified: 2026-12-25, 49b5189b
+
+Everything is in `src/UI/src/app/components/charts/`. The chart components and `utils/chart-*.ts` are [shared with the sibling apps](ui-conventions.md#files-shared-with-the-sibling-apps), except `scatter-chart`.
+
+- Hand-built inline SVG/HTML, no chart library. The pure transforms are in `charts/charts-data.ts` and the shared `utils/chart-stats.ts` (both with specs).
+- **Data:** `EmployeeInsightsService` loads `GET /api/employee/insights`, one anonymous row per employee (status, gender, birth date, hire date, department, office, current salary, and `salaryHistory`: the salary entries in effect so far, oldest first). `loadInsights()` reloads on every visit.
+- **Who counts:** status is charted for everyone. Hires over time and raises per year also include deactivated employees. Every other chart and KPI uses the **current workforce** (not deactivated). Missing departments and offices show as "Unassigned"; employees without a salary are left out of the pay charts, and the payroll KPI says how many.
+- **Layout:** an "At a glance" band (headcount with a sparkline, monthly payroll, median salary with a year-by-year sparkline, median raise with the count in the past year, average tenure, average age), then "Workforce" (hires over time with a monthly/yearly toggle, "how today's team was built", status and gender donuts, age groups, years of service, headcount by department and office) and "Pay" (salary histogram, payroll share by department, average salary by department and by gender with a pay-gap sentence, pay vs. years of service) and "Salary growth" (median salary year by year, raises per year, yearly pay growth by department).
+- **Salary growth:** a raise is any entry higher than the one before it; cuts are ignored. "Median salary, year by year" uses the salary in effect on 31 December of each year (today for this year). Yearly pay growth is compound growth from the first salary to today, averaged per department; employees never raised count as 0%, and anyone with under a year since their first salary is left out.
+- **Pay vs. years of service** (`scatter-chart`, employee only): one dot per salaried employee with a hire date, coloured by department. The legend chips toggle departments, and the dashed least-squares trend line is re-fitted to what's visible and summarised in words. The axes run to the first round step above the data (`axisScale`).
+- **Series:** monthly and yearly series fill empty periods with 0, so the axis keeps real spacing. Whole-number data gets whole-number gridlines.
+- **Components**: `time-series-chart` (bars or a smooth area line; hover or arrow keys show a tooltip, announced through an `aria-live` region; `viewWidth` is 900 by default and 480 in half-width cards so text stays readable), `donut-chart` (hover a slice or legend row to read it in the centre), `kpi-tile`, `ranked-bar-chart` (`color` input).
+- **Axis and labels:** the axis math comes from the shared `utils/chart-scale.ts`. Money labels are whole RON through the `ron` pipe (`ron.transform(value, '1.0-0')`).
+- **Colour:** series use `--chartColor1..8` from `styles.css`. Donut legends always print the label, value and percentage, so colour is never the only cue. Don't give Bootstrap class names (`.tooltip`, `.popover`) to SVG parts: Bootstrap styles them globally (its `.tooltip` is `opacity: 0`), which is why the chart tooltip is `.chart-tooltip`.
+- **Motion:** bars rise, lines draw, arcs sweep and numbers count up once on load; the hero background drifts slowly. All of it is CSS or `requestAnimationFrame`, and it is switched off under `prefers-reduced-motion`.
