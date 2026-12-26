@@ -95,7 +95,7 @@ src/
     └── main.ts, main.server.ts, server.ts, styles.css
 ```
 
-Root scripts: `build.sh` (build and test everything) and `run.sh` (Docker SQL container, dacpac publish, API, UI).
+Root scripts: `build.sh` (builds everything), `build-test.sh` (builds, checks and tests everything), `publish.sh` (makes the release files in `publish/`, deploys nothing) and `run.sh` (Docker SQL container, dacpac publish, API, UI).
 
 ### API projects
 
@@ -179,7 +179,7 @@ Creating an employee sets no salary; the first salary goes through the same endp
 
 ### Flow 5 — Login and authenticated navigation
 
-As in the customer app: `POST /api/authentication/access-token` (rate-limited 5/min per IP) → `GetAccessTokenHandler` → `JwtCreation`, which reads hash, salt and role via `IEmployerRepository.GetEmployerAuthDataAsync` (`Employer_GetAuthData`), verifies PBKDF2 against a zero hash for unknown users, rejects any role but 1801 with 403, records the login (`Employer_RecordLogin`) and issues an HMAC-SHA256 JWT. The UI stores it in `sessionStorage`; `authGuard` calls `GET /verify-token` before every guarded route; `authErrorInterceptor` clears the session on any other 401.
+As in the customer app: `POST /api/authentication/access-token` (rate-limited 5/min per IP) → `GetAccessTokenHandler` → `JwtCreation`, which reads hash, salt and role via `IEmployerRepository.GetEmployerAuthDataAsync` (`Employer_GetAuthData`), verifies PBKDF2 against a zero hash for unknown users, rejects any role but 1801 with 403, records the login (`Employer_RecordLogin`) and issues an HMAC-SHA256 JWT. The UI stores it in `sessionStorage`; `authGuard` calls `GET /verify-token` before every guarded route, where only a 401 or a missing token ends the session (when the API can't answer, the page opens and shows its own error); `authErrorInterceptor` clears the session on any other 401.
 
 ### Flow 6 — Charts
 
@@ -355,7 +355,7 @@ Generally followed; components re-expose service signals rather than reaching th
 
 ### Framework and bootstrap
 
-Angular 22, standalone components, zoneless; `main.ts`, `main.server.ts` and `server.ts` (Express + `AngularNodeAppEngine`). `app.routes.server.ts` renders the id routes (`employees/:employeeId`, `employees/update/:employeeId`, `offices/:officeId`, `departments/:departmentId`, `cost-centers/:costCenterId`) on the server per request and **prerenders** everything else, including guarded routes. Hydration with event replay.
+Angular 22, standalone components, zoneless; `main.ts`, `main.server.ts` and `server.ts` (Express + `AngularNodeAppEngine`). `app.routes.server.ts` **prerenders** `/login`; every other route renders only in the browser, because the session is in `sessionStorage`, which the server can't read. Hydration with event replay.
 
 ### Shell
 
@@ -537,7 +537,7 @@ Options are validated at startup. `appsettings.json` contains development values
 
 ### UI
 
-Vitest via `@angular/build:unit-test` with jsdom; 49 co-located `*.spec.ts` files over services, guards, interceptors, utils and components; `HttpTestingController` for HTTP. No end-to-end tests.
+Vitest via `@angular/build:unit-test` with jsdom; 51 co-located `*.spec.ts` files over services, guards, interceptors, utils and components; `HttpTestingController` for HTTP. No end-to-end tests.
 
 ### Architectural impact
 
@@ -557,7 +557,7 @@ The repository interfaces give a clean seam for full-pipeline tests without a da
 | Per-component `EmployeeService` for embedded lists | Independent paging and filters per list | Two instances can hold different copies of the same employee | Yes — comment in `EmployeeListComponent` |
 | Audit written after commit, best-effort, no FK | Audit failure never rolls back a change; history survives deletion | Possible missed entries | Yes — comment on `IEmployeeAuditLogger` |
 | SSDT dacpac deployment | Declarative schema | No migration history; data-loss guard disabled for dev | Partly — `run.sh` comments |
-| JWT in `sessionStorage` + per-navigation verify | Stateless auth, server-authoritative validity | XSS-readable token; a round-trip per navigation; guards run during SSR and prerender without a token | Not stated |
+| JWT in `sessionStorage` + per-navigation verify | Stateless auth, server-authoritative validity | XSS-readable token; a round-trip per navigation | Not stated |
 | Client-side chart aggregation | One generic insights endpoint | Every employee's salary history is sent to the browser | Stated in `ai_docs` |
 | Code copied across sibling repos | Same conventions in three apps | Manual synchronization | Stated in `ai_docs/architecture/overview.md` |
 
@@ -592,7 +592,7 @@ The repository interfaces give a clean seam for full-pipeline tests without a da
 
 9. **Redundant fetching on org details pages.** `OfficeDetailsComponent` (and the department and cost-center equivalents) loads all assigned employees for a head count and also renders an embedded `EmployeeListComponent` that fetches a paged, filtered list of the same employees.
 
-10. **Guards run where there is no token.** `authGuard` calls `/verify-token` during per-request SSR and build-time prerendering without a session; `run.sh` needs a TLS workaround for Node.
+10. **The server-side rendering does little.** Only `/login` is prerendered; every other page renders in the browser. `run.sh` still exports the API's certificate for Node, which no route needs now.
 
 11. **Partial audit coverage.** Employee and salary changes are audited (best-effort, non-transactional); org-unit changes are not.
 
@@ -647,7 +647,7 @@ Tests were updated for the new namespaces and login methods; tests for the crede
 
 ## Summary
 
-- **Architecture:** three-tier client–server — an Angular 22 SPA with SSR (prerendered and per-request routes), an ASP.NET Core (.NET 10) API in four projects with Clean Architecture dependency direction (`Domain` ← `BusinessLogic` ← `DataAccess`, `WebAPI` as composition root), and SQL Server reached only through stored procedures.
+- **Architecture:** three-tier client–server — an Angular 22 SPA (`/login` prerendered, the rest rendered in the browser), an ASP.NET Core (.NET 10) API in four projects with Clean Architecture dependency direction (`Domain` ← `BusinessLogic` ← `DataAccess`, `WebAPI` as composition root), and SQL Server reached only through stored procedures.
 - **Major patterns:** compile-time layering checked by architecture tests; one handler per action organized by feature; area repositories over stored procedures with an execute-around executor; connection factory; `ResponseModel<T>` envelope mapped to Problem Details; options validation; middleware and interceptor pipelines; signal-based UI state, including a deliberately component-scoped service for reusable filtered lists.
 - **Major principles:** dependency inversion at the business/data boundary; SRP and interface segregation at the handler and repository level; KISS in tooling; immutable read models; composition over inheritance.
 - **Strengths:** enforced and tested boundaries, feature-organized business logic, uniform controllers and data access, strong database integrity, a sound effective-dated salary model, a reusable filtered list component, full-pipeline API tests with an endpoint-authorization check.

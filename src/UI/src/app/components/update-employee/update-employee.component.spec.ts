@@ -80,15 +80,27 @@ describe('UpdateEmployeeComponent', () => {
         },
         {
           provide: OfficeService,
-          useValue: { offices: signal([]), loadOffices: vi.fn() },
+          useValue: {
+            offices: signal([]),
+            error: signal(null),
+            loadOffices: vi.fn(),
+          },
         },
         {
           provide: DepartmentService,
-          useValue: { departments: signal([]), loadDepartments: vi.fn() },
+          useValue: {
+            departments: signal([]),
+            error: signal(null),
+            loadDepartments: vi.fn(),
+          },
         },
         {
           provide: CostCenterService,
-          useValue: { costCenters: signal([]), loadCostCenters: vi.fn() },
+          useValue: {
+            costCenters: signal([]),
+            error: signal(null),
+            loadCostCenters: vi.fn(),
+          },
         },
       ],
     });

@@ -1,7 +1,7 @@
 # Frontend app
 
 Read when: adding a page, route, service or form, or changing sign-in, data loading or SSR.
-Last verified: 2026-12-25, 49b5189b
+Last verified: 2026-12-26, ecd599bd
 
 The Angular 22 app under `src/UI/`: zoneless, standalone components, signals, SSR. Naming, feedback and styles: [ui-conventions](ui-conventions.md). Charts: [charts](charts.md).
 
@@ -23,14 +23,14 @@ The Angular 22 app under `src/UI/`: zoneless, standalone components, signals, SS
   - `AppTitleStrategy` as the `TitleStrategy`;
   - hydration with event replay and no incremental hydration;
   - `provideHttpClient(withFetch(), withInterceptors([apiLoggerInterceptor, authTokenInterceptor, authErrorInterceptor]))`.
-- **Render modes** (`app.routes.server.ts`): the routes with an id (`employees/:employeeId`, `employees/update/:employeeId`, `offices/:officeId`, `departments/:departmentId`, `cost-centers/:costCenterId`) render on the server per request; every other route is prerendered.
+- **Render modes** (`app.routes.server.ts`): `/login` is prerendered; every other route renders only in the browser (`RenderMode.Client`). Keep guarded routes that way: the session is in `sessionStorage`, which the server can't read, so `authGuard` there always redirects to `/login`, and that page clears the session. `app.routes.server.spec.ts` checks it. Unknown addresses show the app's not-found page with status 200.
 - Every route is lazy (`loadComponent`) and has a `title`. `AppTitleStrategy` appends " · Employee Management System".
 
 ## Auth
 
 - **Login:** `POST /access-token`. The token goes into `sessionStorage`, and the app navigates to `/employees`.
 - **Adding the token:** `authTokenInterceptor` adds the bearer token only to requests whose URL starts with `apiUrl`.
-- **Route guard:** `authGuard` calls `GET /verify-token` before every protected route. On failure it clears the session and goes to `/login?sessionExpired=true`.
+- **Route guard:** `authGuard` calls `GET /verify-token` before every protected route. Only a `401`, or having no token, clears the session and goes to `/login?sessionExpired=true`. Any other failure (network, `5xx`) says nothing about the token, so the page opens and shows its own load error.
 - **Mid-page 401s:** `authErrorInterceptor` handles a `401` from any other call the same way. The guard and the interceptor are kept separate on purpose.
 - **Logout:** clears the session explicitly before navigating.
 
@@ -89,4 +89,4 @@ The Angular 22 app under `src/UI/`: zoneless, standalone components, signals, SS
 - The app is zoneless, so any state the template reads must be a signal.
 - `linkedSignal` is lazy: it only remembers a page that something has read.
 - `value()` throws while a resource is in error. Guard reads with `hasValue()`.
-- SSR runs HTTP through Node's `fetch`, which has its own TLS trust. See [build-and-run](../workflows/build-and-run.md).
+- A route rendered on the server would call the API through Node's `fetch`, which has its own TLS trust. None does now. See [build-and-run](../workflows/build-and-run.md).

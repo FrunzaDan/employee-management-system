@@ -59,7 +59,7 @@ An **Angular 22** single-page application. The browser loads it once, and from t
 
 Some details worth knowing:
 
-- **Server-side rendering (SSR):** a small Node/Express server renders the first page, so you see content straight away instead of a blank page. Most pages are rendered in advance at build time.
+- **Server-side rendering (SSR):** a small Node/Express server delivers the app. The login page is built ahead of time, so it shows straight away; the pages behind the login are rendered in the browser, because only the browser knows who is signed in.
 - **Signals and "zoneless":** the UI uses Angular's newer reactive model (signals), which updates only the parts of the page that changed.
 - **Hand-made charts:** no charting library. Bars, lines, donuts, a histogram and a scatter plot are all drawn as SVG by the app's own components.
 - **Health banner:** every 15 seconds the UI checks the API, and shows "API is not running" if it's down.
@@ -223,7 +223,9 @@ It starts Docker and the `azure-sql-dev` container, builds and publishes the dat
 ### Build and test without starting anything
 
 ```bash
-./build.sh             # add --skip-tests to skip the test runs
+./build.sh             # build only
+./build-test.sh        # build, check and test; --skip-tests leaves out the tests
+./publish.sh           # the full check, then the release files in publish/
 ```
 
 ### Useful addresses

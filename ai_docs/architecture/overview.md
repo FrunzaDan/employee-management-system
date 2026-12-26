@@ -1,7 +1,7 @@
 # Architecture
 
 Read when: you are new to this repo, a term is unclear, or the task crosses UI, API and database.
-Last verified: 2026-12-25, 49b5189b
+Last verified: 2026-12-26, ecd599bd
 
 A learning full-stack CRUD app: an employer logs in and manages employee records, job info, salary history and the org structure (offices, departments, cost centers).
 
@@ -11,7 +11,8 @@ A learning full-stack CRUD app: an employer logs in and manages employee records
 | API | `src/API/EmployeeManagementSystemApi/` | .NET 10 ASP.NET Core Web API, 4 projects + tests |
 | DB | `src/DB/EmployeeManagement/` | SQL Server, SSDT `.sqlproj` deployed with `sqlpackage` |
 
-- `build.sh` — build and test everything; starts nothing.
+- `build.sh` — build everything; starts nothing. `build-test.sh` — the same, then every check and test.
+- `publish.sh` — make the release files (API, dacpac, UI) in `publish/`; deploys nothing.
 - `run.sh` — start the Docker database, deploy the schema, then start the API and UI.
 - `src/API/Postman/` — Postman collection for manual API calls.
 

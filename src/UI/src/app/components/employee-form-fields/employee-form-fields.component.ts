@@ -1,4 +1,4 @@
-import { Component, inject, input, OnInit } from '@angular/core';
+import { Component, computed, inject, input, OnInit } from '@angular/core';
 import { FieldTree, FormField } from '@angular/forms/signals';
 import { EmployeeFormModel } from './employee-form';
 import { OfficeService } from '../../services/office.service';
@@ -20,6 +20,12 @@ export class EmployeeFormFieldsComponent implements OnInit {
   protected readonly offices = this.officeService.offices;
   protected readonly departments = this.departmentService.departments;
   protected readonly costCenters = this.costCenterService.costCenters;
+  protected readonly loadError = computed(
+    () =>
+      this.officeService.error() ??
+      this.departmentService.error() ??
+      this.costCenterService.error(),
+  );
 
   ngOnInit(): void {
     this.officeService.loadOffices();
