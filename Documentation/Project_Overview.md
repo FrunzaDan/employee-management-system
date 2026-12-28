@@ -225,7 +225,7 @@ It starts Docker and the `azure-sql-dev` container, builds and publishes the dat
 ```bash
 ./build.sh             # build only
 ./build-test.sh        # build, check and test; --skip-tests leaves out the tests
-./publish.sh           # the full check, then the release files in publish/
+./publish.sh           # builds, then makes the release files in publish/
 ```
 
 ### Useful addresses
