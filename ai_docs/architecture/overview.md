@@ -11,8 +11,8 @@ A learning full-stack CRUD app: an employer logs in and manages employee records
 | API | `src/API/EmployeeManagementSystemApi/` | .NET 10 ASP.NET Core Web API, 4 projects + tests |
 | DB | `src/DB/EmployeeManagement/` | SQL Server, SSDT `.sqlproj` deployed with `sqlpackage` |
 
-- `build.sh` — build everything; starts nothing. `build-test.sh` — the same, then every check and test.
-- `publish.sh` — make the release files (API, dacpac, UI) in `publish/`; deploys nothing.
+- `build.sh` — build everything; starts nothing. `test.sh` — every check and test. `build-test.sh` — both.
+- `publish.sh` — make the release files (API, dacpac, UI) in `output/`; deploys nothing.
 - `run.sh` — start the Docker database, deploy the schema, then start the API and UI.
 - `src/API/Postman/` — Postman collection for manual API calls.
 

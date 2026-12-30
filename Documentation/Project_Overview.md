@@ -208,7 +208,7 @@ The API sends one anonymous row per employee (status, gender, birth date, hire d
 - .NET 10 SDK (pinned in `global.json`)
 - Node.js 22, 24 or 26 with npm
 - Docker Desktop
-- A trusted dev certificate, once per machine: `dotnet dev-certs https --trust`
+- A trusted dev certificate: `run.sh` sets it up the first time (or run `dotnet dev-certs https --trust` once)
 
 ### Run everything
 
@@ -225,7 +225,8 @@ It starts Docker and the `azure-sql-dev` container, builds and publishes the dat
 ```bash
 ./build.sh             # build only
 ./build-test.sh        # build, check and test; --skip-tests leaves out the tests
-./publish.sh           # builds, then makes the release files in publish/
+./test.sh              # check and test only, compiling just what changed
+./publish.sh           # builds, then makes the release files in output/
 ```
 
 ### Useful addresses

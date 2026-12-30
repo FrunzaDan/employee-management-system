@@ -95,7 +95,7 @@ src/
     └── main.ts, main.server.ts, server.ts, styles.css
 ```
 
-Root scripts: `build.sh` (builds everything), `build-test.sh` (builds, checks and tests everything), `publish.sh` (makes the release files in `publish/`, deploys nothing) and `run.sh` (Docker SQL container, dacpac publish, API, UI).
+Root scripts: `build.sh` (builds everything), `test.sh` (checks and tests everything), `build-test.sh` (both), `publish.sh` (makes the release files in `output/`, deploys nothing) and `run.sh` (Docker SQL container, dacpac publish, API, UI).
 
 ### API projects
 
